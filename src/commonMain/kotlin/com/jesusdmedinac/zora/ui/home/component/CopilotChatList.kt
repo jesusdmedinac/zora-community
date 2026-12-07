@@ -1,6 +1,7 @@
 package com.jesusdmedinac.zora.ui.home.component
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.jesusdmedinac.jsontocompose.model.ComposeAction
+import com.jesusdmedinac.zora.ui.character.ZoraCharacter
+import com.jesusdmedinac.zora.ui.character.ZoraCharacterState
 import com.jesusdmedinac.zora.ui.chat.component.AssistantChatBubble
 import com.jesusdmedinac.zora.ui.chat.component.UserChatBubble
 import com.jesusdmedinac.zora.ui.chat.component.ZoraAssistantActionBar
@@ -29,13 +32,15 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 fun CopilotChatList(
     messages: List<CopilotChatMessage>,
     modifier: Modifier = Modifier,
+    isThinking: Boolean = false,
     listState: LazyListState = rememberLazyListState(),
     onCopyMessage: ((String) -> Unit)? = null,
     onCustomAction: ((ComposeAction.Custom) -> Unit)? = null,
 ) {
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) {
-            listState.animateScrollToItem(messages.size - 1)
+    val totalItems = messages.size + if (isThinking) 1 else 0
+    LaunchedEffect(totalItems) {
+        if (totalItems > 0) {
+            listState.animateScrollToItem(totalItems - 1)
         }
     }
 
@@ -71,6 +76,22 @@ fun CopilotChatList(
                             onCopy = { onCopyMessage?.invoke(message.text) },
                         )
                     }
+                }
+            }
+        }
+
+        if (isThinking) {
+            item(key = "zora_thinking_indicator") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                ) {
+                    ZoraCharacter(
+                        state = ZoraCharacterState.THINKING,
+                        eyeRadius = 11.dp,
+                        playIgnitionSweep = false,
+                    )
                 }
             }
         }

@@ -11,5 +11,6 @@ sealed interface ZoraDrawerSideEffect {
     data class ShareChat(val question: String) : ZoraDrawerSideEffect
     data object NavigateToSettings : ZoraDrawerSideEffect
     data object NavigateToProfile : ZoraDrawerSideEffect
+    data object OpenManifesto : ZoraDrawerSideEffect
     data object CloseDrawer : ZoraDrawerSideEffect
 }

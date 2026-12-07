@@ -39,6 +39,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import zora_community.generated.resources.Res
 import zora_community.generated.resources.badge_coming_soon
 import zora_community.generated.resources.drawer_menu_gas_stations
+import zora_community.generated.resources.drawer_menu_manifesto
 import zora_community.generated.resources.drawer_menu_mechanic
 import zora_community.generated.resources.drawer_menu_parts
 import zora_community.generated.resources.tier_pro
@@ -67,6 +68,7 @@ fun ZoraShiftedDrawerLayoutContent(
     pinnedQuestions: List<String> = emptyList(),
     onMechanicClick: () -> Unit = {},
     onGasStationsClick: () -> Unit = {},
+    onManifestoClick: () -> Unit = {},
     selectedRecentQuestion: String? = null,
     onRecentQuestionLongClick: ((String) -> Unit)? = null,
     activeBottomSheetQuestion: String? = null,
@@ -147,6 +149,14 @@ fun ZoraShiftedDrawerLayoutContent(
                     label = stringResource(Res.string.drawer_menu_gas_stations),
                     badge = stringResource(Res.string.badge_coming_soon),
                     onClick = onGasStationsClick,
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                ZoraDrawerMenuItem(
+                    icon = ZoraIcons.edit,
+                    label = stringResource(Res.string.drawer_menu_manifesto),
+                    onClick = onManifestoClick,
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -253,6 +263,7 @@ fun ZoraShiftedDrawerLayout(
     onShareChat: (question: String) -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     onNavigateToProfile: () -> Unit = {},
+    onOpenManifesto: () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     LaunchedEffect(viewModel) {
@@ -270,6 +281,7 @@ fun ZoraShiftedDrawerLayout(
             is ZoraDrawerSideEffect.ShareChat -> onShareChat(sideEffect.question)
             is ZoraDrawerSideEffect.NavigateToSettings -> onNavigateToSettings()
             is ZoraDrawerSideEffect.NavigateToProfile -> onNavigateToProfile()
+            is ZoraDrawerSideEffect.OpenManifesto -> onOpenManifesto()
             is ZoraDrawerSideEffect.CloseDrawer -> { /* Handled in state */ }
         }
     }
@@ -281,6 +293,7 @@ fun ZoraShiftedDrawerLayout(
         onYonkeClick = { viewModel.processIntent(ZoraDrawerIntent.ClickParts) },
         onMechanicClick = { viewModel.processIntent(ZoraDrawerIntent.ClickMechanic) },
         onGasStationsClick = { viewModel.processIntent(ZoraDrawerIntent.ClickGasStations) },
+        onManifestoClick = { viewModel.processIntent(ZoraDrawerIntent.ClickManifesto) },
         onRecentQuestionClick = { question ->
             viewModel.processIntent(ZoraDrawerIntent.SelectRecentQuestion(question))
         },

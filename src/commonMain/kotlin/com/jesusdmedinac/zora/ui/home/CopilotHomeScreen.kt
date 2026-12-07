@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import com.jesusdmedinac.zora.ui.chat.component.ZoraToastHost
@@ -58,12 +59,14 @@ fun CopilotHomeScreen(
     onNavigateToChat: (symptom: String?) -> Unit = {},
     onNavigateToGarage: () -> Unit = {},
     onNavigateToPaywall: (sourceReason: String?) -> Unit = {},
+    onOpenManifesto: (() -> Unit)? = null,
     viewModel: CopilotHomeViewModel = koinViewModel(),
     drawerViewModel: ZoraShiftedDrawerViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.collectAsState()
     val toastState = rememberZoraToastState()
     val coroutineScope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
 
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
@@ -93,6 +96,13 @@ fun CopilotHomeScreen(
         onNavigateToPaywall = { sourceReason -> onNavigateToPaywall(sourceReason) },
         onLoadRecentChat = { question ->
             viewModel.processIntent(CopilotHomeIntent.SelectRecentChat(question))
+        },
+        onOpenManifesto = {
+            if (onOpenManifesto != null) {
+                onOpenManifesto()
+            } else {
+                uriHandler.openUri("https://github.com/jesusdmedinac/zora-community/blob/main/docs/brand/MANIFESTO.md")
+            }
         },
     ) {
         CopilotHomeScreenContent(
@@ -147,7 +157,9 @@ fun CopilotHomeScreenContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        CopilotPromptHero()
+                        CopilotPromptHero(
+                            characterState = uiState.characterState,
+                        )
                     }
 
                     // Quick Suggestions Row (Zero-State)
@@ -161,6 +173,7 @@ fun CopilotHomeScreenContent(
                     // Active Conversational Chat Stream
                     CopilotChatList(
                         messages = uiState.messages,
+                        isThinking = uiState.isThinking,
                         onCopyMessage = {
                             coroutineScope.launch {
                                 toastState.showToast(textCopiedMessage)

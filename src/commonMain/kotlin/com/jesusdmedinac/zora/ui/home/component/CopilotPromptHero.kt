@@ -15,7 +15,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jesusdmedinac.zora.ui.splash.component.ZoraIgnitionGlyph
+import com.jesusdmedinac.zora.ui.character.ZoraCharacter
+import com.jesusdmedinac.zora.ui.character.ZoraCharacterState
 import com.jesusdmedinac.zora.ui.theme.ZoraTheme
 import com.jesusdmedinac.zora.ui.theme.ZoraTokens
 import org.jetbrains.compose.resources.stringResource
@@ -25,15 +26,16 @@ import zora_community.generated.resources.copilot_hero_subtitle
 import zora_community.generated.resources.copilot_hero_title
 
 /**
- * Centered welcome hero greeting the driver with the Zora precision ignition glyph
- * and automotive diagnostic consultation prompt.
+ * Centered welcome hero greeting the driver with the living Zora Character
+ * (two instrument-cluster arcs) and automotive diagnostic consultation prompt.
  *
- * Matches 'Centered Welcome Hero' (node IP21f in M3 / J062l in HIG) in design/zora-community.pen.
+ * Matches 'Centered Welcome Hero' with `Zora Character` in design/zora-community.pen.
  */
 @Composable
 fun CopilotPromptHero(
     modifier: Modifier = Modifier,
-    glyphSize: Dp = 96.dp,
+    characterState: ZoraCharacterState = ZoraCharacterState.IDLE,
+    eyeRadius: Dp = 22.dp,
     animated: Boolean = true,
     title: String = stringResource(Res.string.copilot_hero_title),
     subtitle: String = stringResource(Res.string.copilot_hero_subtitle),
@@ -45,13 +47,14 @@ fun CopilotPromptHero(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        // 1. Zora Precision Geometric Ignition Glyph with Core Spectrum Gradient (96dp)
-        ZoraIgnitionGlyph(
-            size = glyphSize,
+        // 1. Living Zora Character (two tachometer light arcs with ignition sweep & blink)
+        ZoraCharacter(
+            state = characterState,
+            eyeRadius = eyeRadius,
             animated = animated,
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         // 2. Ignition Greeting Headline
         Text(

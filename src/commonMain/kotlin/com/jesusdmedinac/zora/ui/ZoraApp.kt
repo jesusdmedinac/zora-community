@@ -26,6 +26,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 fun ZoraApp(
     modifier: Modifier = Modifier,
     platformVariant: ZoraPlatformVariant = ZoraPlatformVariant.MATERIAL3,
+    onOpenManifesto: (() -> Unit)? = null,
 ) {
     ZoraTheme(platformVariant = platformVariant) {
         val backStack = remember { NavBackStack<ZoraRoute>(ZoraRoute.Splash) }
@@ -52,6 +53,7 @@ fun ZoraApp(
                         onNavigateToPaywall = { sourceReason ->
                             backStack.add(ZoraRoute.ProPaywall(sourceReason = sourceReason))
                         },
+                        onOpenManifesto = onOpenManifesto,
                     )
                 }
 

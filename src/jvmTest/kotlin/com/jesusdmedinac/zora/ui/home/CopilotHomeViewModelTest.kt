@@ -1,6 +1,7 @@
 package com.jesusdmedinac.zora.ui.home
 
 import com.jesusdmedinac.zora.data.local.InMemoryMechanicalPrescriptionRepository
+import com.jesusdmedinac.zora.ui.character.ZoraCharacterState
 import com.jesusdmedinac.zora.ui.home.model.CopilotChatMessage
 import com.jesusdmedinac.zora.ui.home.model.CopilotHomeIntent
 import com.jesusdmedinac.zora.ui.home.model.CopilotHomeSideEffect
@@ -78,12 +79,24 @@ class CopilotHomeViewModelTest {
                     promptText = "",
                     messages = listOf(
                         CopilotChatMessage.User(text = prompt, id = "user_1"),
+                    ),
+                    isThinking = true,
+                    characterState = ZoraCharacterState.THINKING,
+                )
+            }
+            expectInternalState {
+                copy(
+                    promptText = "",
+                    messages = listOf(
+                        CopilotChatMessage.User(text = prompt, id = "user_1"),
                         CopilotChatMessage.Assistant(
                             text = CopilotHomeViewModel.resolveAssistantReply(prompt, "Honda Civic EX 2.0L"),
                             id = "asst_2",
                         ),
                     ),
                     activeSymptomId = "sym_test_1",
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
                 )
             }
             expectSideEffect(CopilotHomeSideEffect.ScrollToBottom)
@@ -106,6 +119,15 @@ class CopilotHomeViewModelTest {
                 copy(
                     messages = listOf(
                         CopilotChatMessage.User(text = symptom, id = "user_1"),
+                    ),
+                    isThinking = true,
+                    characterState = ZoraCharacterState.THINKING,
+                )
+            }
+            expectInternalState {
+                copy(
+                    messages = listOf(
+                        CopilotChatMessage.User(text = symptom, id = "user_1"),
                         CopilotChatMessage.Assistant(
                             text = resolution.text,
                             dynamicDocument = resolution.dynamicDocument,
@@ -113,6 +135,8 @@ class CopilotHomeViewModelTest {
                         ),
                     ),
                     activeSymptomId = "sym_test_2",
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
                 )
             }
             expectSideEffect(CopilotHomeSideEffect.ScrollToBottom)
@@ -256,12 +280,24 @@ class CopilotHomeViewModelTest {
                     promptText = "",
                     messages = listOf(
                         CopilotChatMessage.User(text = prompt, id = "user_1"),
+                    ),
+                    isThinking = true,
+                    characterState = ZoraCharacterState.THINKING,
+                )
+            }
+            expectInternalState {
+                copy(
+                    promptText = "",
+                    messages = listOf(
+                        CopilotChatMessage.User(text = prompt, id = "user_1"),
                         CopilotChatMessage.Assistant(
                             text = CopilotHomeViewModel.resolveAssistantReply(prompt, "Honda Civic EX 2.0L"),
                             id = "asst_2",
                         ),
                     ),
                     activeSymptomId = "sym_prompt_1",
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
                 )
             }
             expectSideEffect(CopilotHomeSideEffect.ScrollToBottom)
@@ -294,6 +330,15 @@ class CopilotHomeViewModelTest {
                 copy(
                     messages = listOf(
                         CopilotChatMessage.User(text = symptom, id = "user_1"),
+                    ),
+                    isThinking = true,
+                    characterState = ZoraCharacterState.THINKING,
+                )
+            }
+            expectInternalState {
+                copy(
+                    messages = listOf(
+                        CopilotChatMessage.User(text = symptom, id = "user_1"),
                         CopilotChatMessage.Assistant(
                             text = resolution.text,
                             dynamicDocument = resolution.dynamicDocument,
@@ -301,6 +346,8 @@ class CopilotHomeViewModelTest {
                         ),
                     ),
                     activeSymptomId = "sym_suggestion_1",
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
                 )
             }
             expectSideEffect(CopilotHomeSideEffect.ScrollToBottom)
@@ -335,12 +382,24 @@ class CopilotHomeViewModelTest {
                     promptText = "",
                     messages = listOf(
                         CopilotChatMessage.User(text = firstPrompt, id = "user_1"),
+                    ),
+                    isThinking = true,
+                    characterState = ZoraCharacterState.THINKING,
+                )
+            }
+            expectInternalState {
+                copy(
+                    promptText = "",
+                    messages = listOf(
+                        CopilotChatMessage.User(text = firstPrompt, id = "user_1"),
                         CopilotChatMessage.Assistant(
                             text = CopilotHomeViewModel.resolveAssistantReply(firstPrompt, "Honda Civic EX 2.0L"),
                             id = "asst_2",
                         ),
                     ),
                     activeSymptomId = "sym_conv_1",
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
                 )
             }
             expectSideEffect(CopilotHomeSideEffect.ScrollToBottom)
@@ -359,6 +418,22 @@ class CopilotHomeViewModelTest {
                             id = "asst_2",
                         ),
                         CopilotChatMessage.User(text = secondPrompt, id = "user_3"),
+                    ),
+                    activeSymptomId = "sym_conv_1",
+                    isThinking = true,
+                    characterState = ZoraCharacterState.THINKING,
+                )
+            }
+            expectInternalState {
+                copy(
+                    promptText = "",
+                    messages = listOf(
+                        CopilotChatMessage.User(text = firstPrompt, id = "user_1"),
+                        CopilotChatMessage.Assistant(
+                            text = CopilotHomeViewModel.resolveAssistantReply(firstPrompt, "Honda Civic EX 2.0L"),
+                            id = "asst_2",
+                        ),
+                        CopilotChatMessage.User(text = secondPrompt, id = "user_3"),
                         CopilotChatMessage.Assistant(
                             text = secondResolution.text,
                             dynamicDocument = secondResolution.dynamicDocument,
@@ -366,6 +441,8 @@ class CopilotHomeViewModelTest {
                         ),
                     ),
                     activeSymptomId = "sym_conv_1",
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
                 )
             }
             expectSideEffect(CopilotHomeSideEffect.ScrollToBottom)

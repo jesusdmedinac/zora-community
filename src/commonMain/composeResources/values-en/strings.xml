@@ -79,6 +79,7 @@
     <string name="drawer_menu_parts">Yonke virtual</string>
     <string name="drawer_menu_mechanic">Mechanic</string>
     <string name="drawer_menu_gas_stations">Gas stations</string>
+    <string name="drawer_menu_manifesto">Manifesto</string>
     <string name="drawer_menu_settings">System Settings</string>
     <string name="drawer_menu_close">Close Menu</string>
     <string name="badge_coming_soon">Coming Soon</string>

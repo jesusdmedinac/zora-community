@@ -9,6 +9,7 @@ import com.jesusdmedinac.zora.domain.ai.SpecialistType
 import com.jesusdmedinac.zora.domain.ai.ZoraCopilotAgent
 import com.jesusdmedinac.zora.domain.model.prescription.MechanicalPrescriptionEntity
 import com.jesusdmedinac.zora.domain.repository.MechanicalPrescriptionRepository
+import com.jesusdmedinac.zora.ui.character.ZoraCharacterState
 import com.jesusdmedinac.zora.ui.home.model.CopilotChatMessage
 import com.jesusdmedinac.zora.ui.home.model.CopilotHomeIntent
 import com.jesusdmedinac.zora.ui.home.model.CopilotHomeSideEffect
@@ -89,6 +90,14 @@ class CopilotHomeViewModel(
             text = trimmed,
             id = messageIdGenerator("user"),
         )
+        reduce {
+            state.copy(
+                promptText = "",
+                messages = state.messages + userMessage,
+                isThinking = true,
+                characterState = ZoraCharacterState.THINKING,
+            )
+        }
         val garageContext = GarageVehicleContext(
             make = "Honda",
             model = "Civic",
@@ -104,7 +113,7 @@ class CopilotHomeViewModel(
             id = messageIdGenerator("asst"),
         )
 
-        val updatedMessages = state.messages + userMessage + assistantMessage
+        val updatedMessages = state.messages + assistantMessage
         val now = timeProvider()
         val currentSymptomId = state.activeSymptomId
 
@@ -145,6 +154,8 @@ class CopilotHomeViewModel(
                 promptText = "",
                 messages = updatedMessages,
                 activeSymptomId = targetSymptomId,
+                isThinking = false,
+                characterState = ZoraCharacterState.IDLE,
             )
         }
         postSideEffect(CopilotHomeSideEffect.ScrollToBottom)
@@ -157,6 +168,14 @@ class CopilotHomeViewModel(
             text = symptom,
             id = messageIdGenerator("user"),
         )
+        reduce {
+            state.copy(
+                promptText = "",
+                messages = state.messages + userMessage,
+                isThinking = true,
+                characterState = ZoraCharacterState.THINKING,
+            )
+        }
         val garageContext = GarageVehicleContext(
             make = "Honda",
             model = "Civic",
@@ -172,7 +191,7 @@ class CopilotHomeViewModel(
             id = messageIdGenerator("asst"),
         )
 
-        val updatedMessages = state.messages + userMessage + assistantMessage
+        val updatedMessages = state.messages + assistantMessage
         val now = timeProvider()
         val currentSymptomId = state.activeSymptomId
 
@@ -213,6 +232,8 @@ class CopilotHomeViewModel(
                 promptText = "",
                 messages = updatedMessages,
                 activeSymptomId = targetSymptomId,
+                isThinking = false,
+                characterState = ZoraCharacterState.IDLE,
             )
         }
         postSideEffect(CopilotHomeSideEffect.ScrollToBottom)
@@ -227,6 +248,8 @@ class CopilotHomeViewModel(
                 messages = emptyList(),
                 promptText = "",
                 activeSymptomId = null,
+                isThinking = false,
+                characterState = ZoraCharacterState.IDLE,
             )
         }
     }
