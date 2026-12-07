@@ -1,6 +1,7 @@
 package com.jesusdmedinac.zora.ui.home
 
 import com.jesusdmedinac.zora.data.local.InMemoryMechanicalPrescriptionRepository
+import com.jesusdmedinac.zora.ui.character.ZoraCharacterState
 import com.jesusdmedinac.zora.ui.home.model.CopilotChatMessage
 import com.jesusdmedinac.zora.ui.home.model.CopilotHomeIntent
 import com.jesusdmedinac.zora.ui.home.model.CopilotHomeSideEffect
@@ -50,18 +51,46 @@ class ChatHistoryReactiveSyncBddTest {
                     promptText = "",
                     messages = listOf(
                         CopilotChatMessage.User(text = firstConversationPrompt, id = "user_1"),
+                    ),
+                    isThinking = true,
+                    characterState = ZoraCharacterState.THINKING,
+                )
+            }
+            expectInternalState {
+                copy(
+                    promptText = "",
+                    messages = listOf(
+                        CopilotChatMessage.User(text = firstConversationPrompt, id = "user_1"),
                         CopilotChatMessage.Assistant(
                             text = CopilotHomeViewModel.resolveAssistantReply(firstConversationPrompt, "Honda Civic EX 2.0L"),
                             id = "asst_2",
                         ),
                     ),
                     activeSymptomId = "symptom_first_chat",
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
                 )
             }
             expectSideEffect(CopilotHomeSideEffect.ScrollToBottom)
 
             // And continuing the conversation updates the active triage record without creating duplicate entries
             containerHost.processIntent(CopilotHomeIntent.SendPrompt(followUpPrompt))
+            expectInternalState {
+                copy(
+                    promptText = "",
+                    messages = listOf(
+                        CopilotChatMessage.User(text = firstConversationPrompt, id = "user_1"),
+                        CopilotChatMessage.Assistant(
+                            text = CopilotHomeViewModel.resolveAssistantReply(firstConversationPrompt, "Honda Civic EX 2.0L"),
+                            id = "asst_2",
+                        ),
+                        CopilotChatMessage.User(text = followUpPrompt, id = "user_3"),
+                    ),
+                    activeSymptomId = "symptom_first_chat",
+                    isThinking = true,
+                    characterState = ZoraCharacterState.THINKING,
+                )
+            }
             expectInternalState {
                 copy(
                     promptText = "",
@@ -79,6 +108,8 @@ class ChatHistoryReactiveSyncBddTest {
                         ),
                     ),
                     activeSymptomId = "symptom_first_chat",
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
                 )
             }
             expectSideEffect(CopilotHomeSideEffect.ScrollToBottom)

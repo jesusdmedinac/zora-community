@@ -47,6 +47,7 @@ class ZoraShiftedDrawerViewModel(
             is ZoraDrawerIntent.ClickParts -> clickParts()
             is ZoraDrawerIntent.ClickMechanic -> clickMechanic()
             is ZoraDrawerIntent.ClickGasStations -> clickGasStations()
+            is ZoraDrawerIntent.ClickManifesto -> clickManifesto()
             is ZoraDrawerIntent.SelectRecentQuestion -> selectRecentQuestion(intent.question)
             is ZoraDrawerIntent.LongClickRecentQuestion -> longClickRecentQuestion(intent.question)
             is ZoraDrawerIntent.DismissRecentQuestionOptions -> dismissRecentQuestionOptions()
@@ -121,6 +122,11 @@ class ZoraShiftedDrawerViewModel(
     fun clickGasStations() = intent {
         reduce { state.copy(isOpen = false) }
         postSideEffect(ZoraDrawerSideEffect.NavigateToPaywall("drawer_menu_gas_stations"))
+    }
+
+    fun clickManifesto() = intent {
+        reduce { state.copy(isOpen = false) }
+        postSideEffect(ZoraDrawerSideEffect.OpenManifesto)
     }
 
     fun selectRecentQuestion(question: String) = intent {

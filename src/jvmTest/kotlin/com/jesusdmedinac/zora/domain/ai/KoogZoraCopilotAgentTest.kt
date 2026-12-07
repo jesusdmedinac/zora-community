@@ -170,4 +170,40 @@ class KoogZoraCopilotAgentTest {
         assertEquals(SpecialistType.MECHANIC_SHOP, reply.suggestedSpecialist)
         assertTrue(reply.message.contains("2018 Honda Civic"))
     }
+
+    @Test
+    fun `interact strips markdown tokens and emoji glyphs from LLM response`() = runTest {
+        val markdownLlm = object : LLMClient() {
+            override fun llmProvider(): LLMProvider = LLMProvider.Google
+            override suspend fun execute(prompt: Prompt, model: LLModel, tools: List<ToolDescriptor>): Message.Assistant {
+                return Message.Assistant(
+                    content = """
+                        ### **Safety First**
+                        *   **Low Oil:** Check `P0300` during a revisión rápida.
+                        **⚠️ Safety Note:** Pull over immediately 🚗.
+                    """.trimIndent(),
+                    metaInfo = ResponseMetaInfo.create(KoogClock.System),
+                )
+            }
+            override suspend fun moderate(prompt: Prompt, model: LLModel): ModerationResult =
+                ModerationResult(isHarmful = false, categories = emptyMap())
+            override fun close() {}
+        }
+
+        val generativeAgent = KoogZoraCopilotAgent(llmClient = markdownLlm)
+        val reply = generativeAgent.interact(
+            driverPrompt = "Why does my engine tick at idle?",
+            garageContext = sampleGarageContext,
+        )
+
+        assertFalse(reply.isLocalFallback)
+        assertFalse(reply.message.contains("**"))
+        assertFalse(reply.message.contains("###"))
+        assertFalse(reply.message.contains("`"))
+        assertFalse(reply.message.contains("⚠"))
+        assertFalse(reply.message.contains("🚗"))
+        assertTrue(reply.message.contains("Safety First"))
+        assertTrue(reply.message.contains("- Low Oil: Check P0300 during a revisión rápida."))
+        assertTrue(reply.message.contains("Safety Note: Pull over immediately"))
+    }
 }

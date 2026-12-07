@@ -43,6 +43,12 @@ object ZoraTokens {
     val StatusWarning = Color(0xFFF59E0B)
     val StatusError = Color(0xFFEF4444)
 
+    // 4b. Zora Character Palette (docs/design/character/states.json)
+    val ZoraCharacterStage = Color(0xFF0D0F12)
+    val ZoraEyeIdle = Color(0xFF4FE3F2)
+    val ZoraEyeThinking = Color(0xFF8A4DFF)
+    val ZoraEyeAttention = Color(0xFFF5A623)
+
     // 5. Gradientes Canónicos
     val CoreSpectrumBrush = Brush.linearGradient(
         colors = listOf(

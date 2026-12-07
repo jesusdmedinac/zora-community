@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Zora · Manifesto</title>
+  <meta name="description" content="Zora was born to give control back to drivers. Read the open, local-first automotive intelligence manifesto.">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D0E11">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F7FB">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/brand/zora-mark.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/brand/tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--zora-canvas);
+      color: var(--zora-on-surface);
+      font-family: var(--zora-font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--zora-duration-base) var(--zora-ease-standard),
+                  color var(--zora-duration-base) var(--zora-ease-standard);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--zora-canvas) 82%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--zora-outline-variant) 45%, transparent);
+    }
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--zora-radius-pill);
+      background: var(--zora-surface-container);
+      border: 1px solid color-mix(in srgb, var(--zora-outline-variant) 55%, transparent);
+      color: var(--zora-on-surface);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform var(--zora-duration-fast) var(--zora-ease-standard),
+                  border-color var(--zora-duration-fast) var(--zora-ease-standard);
+    }
+    .back-pill:hover {
+      border-color: var(--zora-primary);
+      transform: translateY(-1px);
+    }
+    .controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid color-mix(in srgb, var(--zora-outline-variant) 55%, transparent);
+      background: var(--zora-surface-container);
+      color: var(--zora-on-surface-variant);
+      border-radius: var(--zora-radius-pill);
+      padding: 6px 12px;
+      font-family: var(--zora-font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color var(--zora-duration-fast), border-color var(--zora-duration-fast);
+    }
+    .ctrl-btn:hover,
+    .ctrl-btn[aria-pressed="true"] {
+      color: var(--zora-primary);
+      border-color: var(--zora-primary);
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 56px 20px 88px;
+    }
+
+    .hero {
+      margin-bottom: 48px;
+    }
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+    }
+    .eyebrow {
+      font-family: var(--zora-font-mono);
+      font-size: var(--zora-text-eyebrow);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--zora-primary);
+    }
+    h1 {
+      font-family: var(--zora-font-display);
+      font-size: var(--zora-text-display);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 20px;
+      color: var(--zora-on-surface);
+    }
+    .lead {
+      font-size: 19px;
+      line-height: 1.6;
+      color: var(--zora-on-surface-variant);
+      margin: 0;
+    }
+
+    .section {
+      margin-top: 44px;
+    }
+    h2 {
+      font-family: var(--zora-font-display);
+      font-size: var(--zora-text-h2);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      color: var(--zora-on-surface);
+    }
+    p {
+      margin: 0 0 16px;
+      color: var(--zora-on-surface-variant);
+    }
+    p strong {
+      color: var(--zora-on-surface);
+      font-weight: 600;
+    }
+
+    .principles {
+      display: grid;
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .principle-card {
+      background: var(--zora-surface-container);
+      border: 1px solid color-mix(in srgb, var(--zora-outline-variant) 45%, transparent);
+      border-radius: var(--zora-radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--zora-shadow-elev-1);
+    }
+    .principle-num {
+      font-family: var(--zora-font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--zora-accent-cyan);
+      margin-bottom: 6px;
+    }
+    .principle-card h3 {
+      font-family: var(--zora-font-display);
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--zora-on-surface);
+    }
+    .principle-card p {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    /* Zora Character always lives on its dark #0D0F12 instrument stage */
+    .character-stage {
+      margin-top: 48px;
+      background: var(--zora-character-stage);
+      color: #e3e2e6;
+      border-radius: var(--zora-radius-xl);
+      padding: 28px 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      border: 1px solid rgba(79, 227, 242, 0.22);
+    }
+    .character-stage svg {
+      width: 112px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+    .character-stage-copy {
+      flex: 1;
+      min-width: 220px;
+    }
+    .character-stage-label {
+      font-family: var(--zora-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #4fe3f2;
+      margin-bottom: 6px;
+    }
+    .character-stage-quote {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.55;
+      color: #e3e2e6;
+    }
+
+    .promise {
+      margin-top: 48px;
+      padding: 28px 24px;
+      border-radius: var(--zora-radius-xl);
+      background: var(--zora-surface-container-low);
+      border: 1px solid color-mix(in srgb, var(--zora-outline-variant) 50%, transparent);
+    }
+    .promise-tagline {
+      font-family: var(--zora-font-display);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--zora-on-surface);
+      margin: 0 0 12px;
+    }
+    .cta-row {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: var(--zora-radius-pill);
+      background: var(--zora-primary-container);
+      color: var(--zora-on-primary-container);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: var(--zora-shadow-brand-glow);
+    }
+
+    footer {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      border-top: 1px solid color-mix(in srgb, var(--zora-outline-variant) 40%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      color: var(--zora-on-surface-variant);
+      font-size: 13px;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--zora-on-surface);
+      font-weight: 600;
+    }
+    .footer-brand img {
+      width: 18px;
+      height: 18px;
+    }
+
+    [data-lang="en"] .lang-es { display: none; }
+    [data-lang="es"] .lang-en { display: none; }
+  </style>
+</head>
+<body data-lang="es">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-pill" href="/">
+        <span aria-hidden="true">&larr;</span>
+        <span class="lang-es">Volver a Zora</span>
+        <span class="lang-en">Back to Zora</span>
+      </a>
+      <div class="controls">
+        <button id="lang-toggle" class="ctrl-btn" type="button" aria-label="Switch language">ES / EN</button>
+        <button id="theme-toggle" class="ctrl-btn" type="button" aria-label="Switch theme">AUTO</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="brand-row">
+        <img class="brand-mark" src="/brand/zora-mark.svg" alt="Zora">
+        <span class="eyebrow">
+          <span class="lang-es">MANIFIESTO · ZORA COMMUNITY</span>
+          <span class="lang-en">MANIFESTO · ZORA COMMUNITY</span>
+        </span>
+      </div>
+      <h1>
+        <span class="lang-es">Zora nace con la idea de devolver el control a los conductores.</span>
+        <span class="lang-en">Zora was born to give control back to drivers.</span>
+      </h1>
+      <p class="lead">
+        <span class="lang-es">Tener un auto solía significar conocer tu máquina. Hoy, manejar uno suele significar vivir a merced de cajas negras.</span>
+        <span class="lang-en">Driving a car used to mean knowing your machine. Today, owning a vehicle often means living at the mercy of black boxes.</span>
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>
+        <span class="lang-es">Por qué construimos esto</span>
+        <span class="lang-en">Why we built this</span>
+      </h2>
+      <div class="lang-es">
+        <p>Se enciende un testigo en el tablero y no sabes si debes orillarte ahora mismo o agendar una revisión la próxima semana. Te entregan un presupuesto de taller y no puedes distinguir qué partida protege de verdad tu motor y cuál está de más. El historial de servicios vive regado entre recibos borrosos, mensajes de WhatsApp y portales cerrados de agencia.</p>
+        <p><strong>Tú pagaste el auto. Tú lo mantienes. Tú asumes el riesgo cada vez que giras la llave.</strong> Creemos que todo conductor merece un copiloto que vaya en el asiento de al lado, no detrás del mostrador.</p>
+      </div>
+      <div class="lang-en">
+        <p>A warning light turns on, and you have no idea whether you need to pull over now or schedule a checkup next week. A repair estimate lands in your hand, and you cannot tell which line item protects your engine and which one is padding. Your service history lives scattered across faded receipts, chat threads, and closed dealer portals.</p>
+        <p><strong>You paid for the car. You maintain it. You carry the risk every time you turn the key.</strong> We believe a driver deserves a copilot that sits on the passenger side, not behind the counter.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>
+        <span class="lang-es">En lo que creemos</span>
+        <span class="lang-en">What we stand for</span>
+      </h2>
+      <div class="principles">
+        <article class="principle-card">
+          <div class="principle-num">01 · CLARITY</div>
+          <h3>
+            <span class="lang-es">Claridad antes que miedo</span>
+            <span class="lang-en">Clarity over fear</span>
+          </h3>
+          <p class="lang-es">Empezamos por los datos concretos —kilómetros, fluidos, desgaste y pasos claros— sin alarmas rojas innecesarias ni regaños. Cuando hay un riesgo real de seguridad, lo decimos sin rodeos y te recomendamos acudir con un mecánico.</p>
+          <p class="lang-en">We lead with concrete facts—miles, fluids, wear patterns, and clear next steps—without alarmist red banners or guilt trips. When a real safety issue shows up, we say it plainly and point you to a real mechanic.</p>
+        </article>
+
+        <article class="principle-card">
+          <div class="principle-num">02 · LOCAL-FIRST</div>
+          <h3>
+            <span class="lang-es">Tu garaje es tuyo</span>
+            <span class="lang-en">Your garage stays yours</span>
+          </h3>
+          <p class="lang-es">El historial de tu vehículo, su kilometraje y todo lo que Zora recuerda viven primero en tu dispositivo. Nada se sube en silencio y cada dato guardado se puede revisar o borrar en un toque.</p>
+          <p class="lang-en">Your vehicle's history, mileage, and maintenance memories belong on your device first. Nothing is uploaded silently, and every single fact Zora remembers can be inspected or deleted in one tap.</p>
+        </article>
+
+        <article class="principle-card">
+          <div class="principle-num">03 · HONESTY</div>
+          <h3>
+            <span class="lang-es">Orientación honesta, nunca un embudo de ventas</span>
+            <span class="lang-en">Honest guidance, never a sales funnel</span>
+          </h3>
+          <p class="lang-es">Zora nunca inventa un diagnóstico para sonar segura ni te empuja a comprar piezas innecesarias. Si una refacción compatible de yonke te ahorra miles frente a una pieza nueva, ponemos ambas opciones lado a lado para que tú decidas.</p>
+          <p class="lang-en">Zora will never invent a diagnosis to sound smart or push parts you do not need. If a compatible salvage part saves you hundreds over a new assembly, we put both options side by side so you decide.</p>
+        </article>
+
+        <article class="principle-card">
+          <div class="principle-num">04 · CALM CABIN</div>
+          <h3>
+            <span class="lang-es">Silencio hasta que nos necesites</span>
+            <span class="lang-en">Quiet until you need us</span>
+          </h3>
+          <p class="lang-es">Un buen tablero no compite por tu atención. Permanece en calma cuando todo marcha bien y solo se enciende cuando hay algo que de verdad vale la pena revisar.</p>
+          <p class="lang-en">A good dashboard does not beg for your attention. It stays calm when everything is running right and lights up only when something actually deserves your focus.</p>
+        </article>
+
+        <article class="principle-card">
+          <div class="principle-num">05 · PLAIN LANGUAGE</div>
+          <h3>
+            <span class="lang-es">Lenguaje directo, cero cajas negras</span>
+            <span class="lang-en">Plain language, zero black boxes</span>
+          </h3>
+          <p class="lang-es">Cuidar tu auto no debería exigir descifrar códigos crípticos ni jerga técnica innecesaria. Sepas purgar tus frenos o abras el cofre por primera vez, Zora responde con respeto y precisión.</p>
+          <p class="lang-en">Drivers should not have to decode cryptic fault codes or software jargon just to care for their car. Whether you bleed your own brakes or are opening the hood for the first time, Zora meets you with direct answers.</p>
+        </article>
+
+        <article class="principle-card">
+          <div class="principle-num">06 · OPEN SOURCE</div>
+          <h3>
+            <span class="lang-es">Abierta desde la base</span>
+            <span class="lang-en">Open at the core</span>
+          </h3>
+          <p class="lang-es">La confianza no se pide: se verifica. Zora Community es código abierto porque los cimientos de la autonomía del conductor nunca deberían quedar encerrados detrás de una caja negra propietaria.</p>
+          <p class="lang-en">Trust cannot be demanded—it has to be inspectable. Zora Community is open source because the foundation of driver autonomy should never be locked behind a proprietary black box.</p>
+        </article>
+      </div>
+    </section>
+
+    <aside class="character-stage" aria-label="Zora Character">
+      <svg viewBox="0 0 240 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M48 86 A32 32 0 1 1 93 86" stroke="#4FE3F2" stroke-width="11" stroke-linecap="round"/>
+        <path d="M147 86 A32 32 0 1 1 192 86" stroke="#4FE3F2" stroke-width="11" stroke-linecap="round"/>
+      </svg>
+      <div class="character-stage-copy">
+        <div class="character-stage-label">ZORA · INSTRUMENT CLUSTER PRINCIPLE</div>
+        <p class="character-stage-quote lang-es">Zora se enciende cuando tu auto la necesita. Como un testigo del tablero, está tranquila cuando todo va bien y solo se activa cuando hay algo que vale la pena.</p>
+        <p class="character-stage-quote lang-en">Zora lights up when your car needs it. Like a dashboard gauge, it stays calm when everything is healthy and activates only when something matters.</p>
+      </div>
+    </aside>
+
+    <section class="promise">
+      <p class="promise-tagline">
+        <span class="lang-es">Tu auto. Tu historial. Tu decisión.</span>
+        <span class="lang-en">Your car. Your records. Your decision.</span>
+      </p>
+      <p class="lang-es">Zora está aquí para acompañarte en el camino, cuidar los detalles que importan y devolverte la tranquilidad de mantener y disfrutar tu vehículo en tus propios términos.</p>
+      <p class="lang-en">Zora is here to sit beside you, keep track of the details that matter, and give you back the confidence to own and drive your vehicle on your own terms.</p>
+      <div class="cta-row">
+        <a class="btn-primary" href="/">
+          <span class="lang-es">Probar Zora Community</span>
+          <span class="lang-en">Open Zora Community</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-brand">
+      <img src="/brand/zora-mark.svg" alt="">
+      <span>Zora Community</span>
+    </div>
+    <span>Apache-2.0 · Local-First Automotive Copilot</span>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const body = document.body;
+      const langBtn = document.getElementById("lang-toggle");
+      const themeBtn = document.getElementById("theme-toggle");
+
+      const savedLang = localStorage.getItem("zora_lang");
+      const initialLang = savedLang || (navigator.language && navigator.language.toLowerCase().startsWith("es") ? "es" : "en");
+
+      function applyLang(lang) {
+        body.setAttribute("data-lang", lang);
+        root.setAttribute("lang", lang);
+        localStorage.setItem("zora_lang", lang);
+        langBtn.textContent = lang === "es" ? "ES -> EN" : "EN -> ES";
+      }
+
+      const modes = ["auto", "dark", "light"];
+      let themeMode = localStorage.getItem("zora_theme") || "auto";
+
+      function applyTheme(mode) {
+        themeMode = mode;
+        if (mode === "auto") {
+          root.removeAttribute("data-theme");
+        } else {
+          root.setAttribute("data-theme", mode);
+        }
+        localStorage.setItem("zora_theme", mode);
+        themeBtn.textContent = mode.toUpperCase();
+        themeBtn.setAttribute("aria-pressed", mode !== "auto" ? "true" : "false");
+      }
+
+      applyLang(initialLang);
+      applyTheme(themeMode);
+
+      langBtn.addEventListener("click", () => {
+        const next = body.getAttribute("data-lang") === "es" ? "en" : "es";
+        applyLang(next);
+      });
+
+      themeBtn.addEventListener("click", () => {
+        const idx = modes.indexOf(themeMode);
+        applyTheme(modes[(idx + 1) % modes.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

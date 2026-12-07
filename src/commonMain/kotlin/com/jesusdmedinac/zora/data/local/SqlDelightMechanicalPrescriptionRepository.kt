@@ -1,5 +1,7 @@
 package com.jesusdmedinac.zora.data.local
 
+import app.cash.sqldelight.async.coroutines.awaitAsList
+import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.jesusdmedinac.zora.domain.model.prescription.MechanicalPrescription
@@ -71,11 +73,11 @@ class SqlDelightMechanicalPrescriptionRepository(
     }
 
     override suspend fun selectById(symptomId: String): MechanicalPrescriptionEntity? = withContext(dispatcher) {
-        queries.selectById(symptomId).executeAsOneOrNull()?.toEntity()
+        queries.selectById(symptomId).awaitAsOneOrNull()?.toEntity()
     }
 
     override suspend fun selectPendingCloudSync(): List<MechanicalPrescriptionEntity> = withContext(dispatcher) {
-        queries.selectPendingCloudSync().executeAsList().map { it.toEntity() }
+        queries.selectPendingCloudSync().awaitAsList().map { it.toEntity() }
     }
 
     override fun observeByVehicle(vehicleId: String): Flow<List<MechanicalPrescriptionEntity>> {

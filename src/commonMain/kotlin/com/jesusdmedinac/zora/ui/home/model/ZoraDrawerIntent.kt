@@ -12,6 +12,7 @@ sealed interface ZoraDrawerIntent {
     data object ClickParts : ZoraDrawerIntent
     data object ClickMechanic : ZoraDrawerIntent
     data object ClickGasStations : ZoraDrawerIntent
+    data object ClickManifesto : ZoraDrawerIntent
     data class SelectRecentQuestion(val question: String) : ZoraDrawerIntent
     data class LongClickRecentQuestion(val question: String) : ZoraDrawerIntent
     data object DismissRecentQuestionOptions : ZoraDrawerIntent

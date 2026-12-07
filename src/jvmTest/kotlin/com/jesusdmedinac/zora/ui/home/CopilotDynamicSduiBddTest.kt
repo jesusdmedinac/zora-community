@@ -3,6 +3,7 @@ package com.jesusdmedinac.zora.ui.home
 import com.jesusdmedinac.jsontocompose.model.ComposeAction
 import com.jesusdmedinac.jsontocompose.model.ComposeType
 import com.jesusdmedinac.zora.data.local.InMemoryMechanicalPrescriptionRepository
+import com.jesusdmedinac.zora.ui.character.ZoraCharacterState
 import com.jesusdmedinac.zora.ui.home.model.CopilotChatMessage
 import com.jesusdmedinac.zora.ui.home.model.CopilotHomeIntent
 import com.jesusdmedinac.zora.ui.home.model.CopilotHomeSideEffect
@@ -51,8 +52,18 @@ class CopilotDynamicSduiBddTest {
             expectInternalState {
                 copy(
                     promptText = "",
+                    messages = listOf(expectedMessages.first()),
+                    isThinking = true,
+                    characterState = ZoraCharacterState.THINKING,
+                )
+            }
+            expectInternalState {
+                copy(
+                    promptText = "",
                     messages = expectedMessages,
                     activeSymptomId = "sym_test",
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
                 )
             }
             expectSideEffect(CopilotHomeSideEffect.ScrollToBottom)
@@ -93,8 +104,18 @@ class CopilotDynamicSduiBddTest {
             expectInternalState {
                 copy(
                     promptText = "",
+                    messages = listOf(expectedMessages.first()),
+                    isThinking = true,
+                    characterState = ZoraCharacterState.THINKING,
+                )
+            }
+            expectInternalState {
+                copy(
+                    promptText = "",
                     messages = expectedMessages,
                     activeSymptomId = "sym_test",
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
                 )
             }
             expectSideEffect(CopilotHomeSideEffect.ScrollToBottom)
