@@ -1,0 +1,75 @@
+# Brand Profile for Social Content Studio — Zora
+
+name: "Zora"
+tagline: "Zora was born to give control back to drivers."
+
+# Target Audience & Core Pain Points
+audience:
+  primary: "Everyday drivers and practical car owners who want to maintain their vehicle with clarity, avoid repair overcharges, and keep ownership of their vehicle data."
+  friction_points:
+    - "Cryptic dashboard warning lights and fault codes that trigger anxiety without clear next steps."
+    - "Opaque mechanic quotes and overpriced parts where drivers cannot tell what is urgent vs. optional."
+    - "Scattered maintenance records across paper receipts and closed dealer apps, plus connected-car telemetry sold to third parties."
+
+# Brand Voice & Positioning
+voice:
+  tone: "Calm, Direct, Technically Credible, Driver-First (like a knowledgeable friend in the passenger seat)"
+  style_guidelines:
+    - "Lead with concrete numbers and mechanics (kilometers, fluids, part fitment, clear steps)."
+    - "Never use fear-mongering, guilt, or corporate AI hype."
+    - "Never expose internal developer jargon (SQLDelight, KMP, Wasm, LiteRT) to drivers."
+    - "Admit uncertainty honestly and direct safety-critical symptoms to a real mechanic."
+  vocabulary:
+    preferred:
+      - "control"
+      - "clarity"
+      - "local-first"
+      - "direct fit"
+      - "garage vault"
+      - "inspectable"
+    banned:
+      - "game-changer"
+      - "revolutionize"
+      - "supercharge"
+      - "unleash"
+      - "delve"
+      - "buy now"
+
+# Visual Design Tokens (WCAG AA verified)
+visuals:
+  primary_color: "#894CFF"
+  secondary_color: "#D1BCFF"
+  accent_color: "#4FE3F2"
+  background: "#0D0E11"
+  surface: "#1B1B1F"
+  text_primary: "#E3E2E6"
+  text_secondary: "#A3AAC4"
+  light_background: "#F6F7FB"
+  light_text_primary: "#12151C"
+  light_accent: "#5B21B6"
+  typography:
+    heading_font: "Manrope"
+    body_font: "Inter"
+    accent_font: "JetBrains Mono"
+  aesthetic_style: "Dark Titanium Automotive Intelligence / Editorial Contrast (with Daylight Editorial light mode)"
+
+# Content Pillars
+pillars:
+  - id: "driver-control"
+    name: "Driver Autonomy & Transparency"
+    hook_angle: "Why drivers deserve clear facts instead of black boxes and repair anxiety"
+  - id: "local-first-garage"
+    name: "Local-First Garage & Privacy"
+    hook_angle: "Your car history and copilot memory stay on your device—inspectable and deletable"
+  - id: "smart-parts-maintenance"
+    name: "Honest Maintenance & Parts"
+    hook_angle: "Direct-fit specs, transparent salvage (yonke) alternatives, and calm preventative checks"
+  - id: "open-craft"
+    name: "Building Zora in the Open"
+    hook_angle: "Design decisions behind the Zora tachometer character, offline AI, and open-source foundation"
+
+# Call to Actions
+ctas:
+  primary: "Try Zora Community online and read the manifesto"
+  secondary: "Save this checklist for your next service interval"
+  social_handle: "@zora_copilot"
