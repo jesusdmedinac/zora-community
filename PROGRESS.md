@@ -140,6 +140,14 @@ Adheres strictly to the 5-Step AI Planning Process (`ai-planning-process`).
 - [x] Scenario: Calculate adaptive bottom edge spacing for Android and iOS
 - [x] Scenario: Apply adaptive edge padding across all core application screens
 
+---
+
+## Feature 13: Zora Character, Gemma 4 Web Proxy, and Brand Identity (`docs/features/13_zora_character_web_gemma_and_brand.feature`)
+- [x] Scenario: Render living ZoraCharacter in Copilot Home hero and chat thinking state
+- [x] Scenario: Connect WasmJs web runner to Gemma 4 via same-origin Worker proxy with plain-text sanitization
+- [x] Scenario: Initialize SQLDelight WebWorker schema asynchronously on WasmJs
+- [x] Scenario: Formalize Zora Brand Identity (`docs/brand/`) and bilingual Manifesto with Drawer access
+
 
 
 
