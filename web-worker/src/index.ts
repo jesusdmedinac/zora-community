@@ -33,14 +33,31 @@ interface GeminiResponse {
 
 const DEFAULT_MODEL = "gemma-4-26b-a4b-it";
 const MAX_PROMPT_CHARS = 4000;
+const MAX_SYSTEM_INSTRUCTION_CHARS = 1500;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 30;
 
+const ALLOWED_ORIGINS = new Set<string>([
+  "https://zora.jesusdmedinac.com",
+  "https://zora-community.pages.dev",
+  "http://localhost:8080",
+  "http://127.0.0.1:8080",
+  "http://localhost:4321",
+  "http://127.0.0.1:4321",
+]);
+
 const ipHits = new Map<string, { count: number; resetAt: number }>();
 
+function resolveAllowedOrigin(origin: string | null): string | null {
+  if (!origin) return null;
+  if (ALLOWED_ORIGINS.has(origin)) return origin;
+  return null;
+}
+
 function corsHeaders(origin: string | null): HeadersInit {
+  const allowedOrigin = resolveAllowedOrigin(origin);
   return {
-    "Access-Control-Allow-Origin": origin ?? "*",
+    ...(allowedOrigin ? { "Access-Control-Allow-Origin": allowedOrigin } : {}),
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin",
@@ -48,6 +65,11 @@ function corsHeaders(origin: string | null): HeadersInit {
 }
 
 function isRateLimited(ip: string, now: number): boolean {
+  if (ipHits.size > 500) {
+    for (const [key, val] of ipHits) {
+      if (now >= val.resetAt) ipHits.delete(key);
+    }
+  }
   const entry = ipHits.get(ip);
   if (!entry || now >= entry.resetAt) {
     ipHits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
@@ -69,6 +91,13 @@ export async function handleChatRequest(request: Request, env: Env): Promise<Res
 
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  }
+
+  if (origin && !resolveAllowedOrigin(origin)) {
+    return new Response(JSON.stringify({ error: "Origin not allowed" }), {
+      status: 403,
+      headers,
+    });
   }
 
   if (request.method !== "POST") {
@@ -118,7 +147,13 @@ export async function handleChatRequest(request: Request, env: Env): Promise<Res
     });
   }
 
-  const totalChars = validMessages.reduce((acc, m) => acc + m.text.length, 0);
+  const trimmedSystem =
+    typeof payload.systemInstruction === "string"
+      ? payload.systemInstruction.trim().slice(0, MAX_SYSTEM_INSTRUCTION_CHARS)
+      : "";
+
+  const totalChars =
+    validMessages.reduce((acc, m) => acc + m.text.length, 0) + trimmedSystem.length;
   if (totalChars > MAX_PROMPT_CHARS) {
     return new Response(JSON.stringify({ error: "Prompt exceeds maximum allowed length" }), {
       status: 400,
@@ -143,9 +178,9 @@ export async function handleChatRequest(request: Request, env: Env): Promise<Res
     },
   };
 
-  if (payload.systemInstruction && payload.systemInstruction.trim().length > 0) {
+  if (trimmedSystem.length > 0) {
     body.systemInstruction = {
-      parts: [{ text: payload.systemInstruction.trim() }],
+      parts: [{ text: trimmedSystem }],
     };
   }
 
@@ -158,7 +193,15 @@ export async function handleChatRequest(request: Request, env: Env): Promise<Res
     body: JSON.stringify(body),
   });
 
-  const data = (await upstream.json()) as GeminiResponse;
+  let data: GeminiResponse = {};
+  try {
+    data = (await upstream.json()) as GeminiResponse;
+  } catch {
+    return new Response(
+      JSON.stringify({ error: `Upstream returned non-JSON response (${upstream.status})` }),
+      { status: 502, headers },
+    );
+  }
 
   if (!upstream.ok) {
     return new Response(

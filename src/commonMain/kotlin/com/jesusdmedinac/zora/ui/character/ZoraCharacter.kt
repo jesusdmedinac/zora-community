@@ -12,8 +12,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -202,12 +202,11 @@ fun ZoraCharacter(
     var appearOpacity by remember { mutableFloatStateOf(if (animated && playIgnitionSweep) 0f else 1f) }
     var blinkOpacity by remember { mutableFloatStateOf(1f) }
     var breatheOpacity by remember { mutableFloatStateOf(1f) }
-    var currentState by remember { mutableStateOf(state) }
-    currentState = state
+    val currentState by rememberUpdatedState(state)
 
-    LaunchedEffect(animated, isSimplified) {
+    LaunchedEffect(animated, state) {
         if (!animated) {
-            val (l, r) = baseTargetsFor(currentState, swappedCurious = false)
+            val (l, r) = baseTargetsFor(state, swappedCurious = false)
             leftEye.lerpTo(l, 1f)
             rightEye.lerpTo(r, 1f)
             appearMultiplier = 1f
@@ -215,8 +214,11 @@ fun ZoraCharacter(
             blinkOpacity = 1f
             breatheOpacity = 1f
             frameTick++
-            return@LaunchedEffect
         }
+    }
+
+    LaunchedEffect(animated, isSimplified) {
+        if (!animated) return@LaunchedEffect
 
         var lastNanos = 0L
         var elapsedTotalS = 0f

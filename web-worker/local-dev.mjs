@@ -122,14 +122,23 @@ async function handleApiChat(req, res) {
 
 function serveStatic(req, res) {
   const urlPath = new URL(req.url ?? "/", `http://localhost:${PORT}`).pathname;
-  const relativePath = urlPath === "/" ? "index.html" : decodeURIComponent(urlPath.replace(/^\/+/, ""));
-  let filePath = path.resolve(DIST_DIR, relativePath);
+  let relativePath;
+  try {
+    relativePath = urlPath === "/" ? "index.html" : decodeURIComponent(urlPath.replace(/^\/+/, ""));
+  } catch {
+    res.writeHead(400, { "Content-Type": "text/plain" });
+    res.end("Bad Request");
+    return;
+  }
 
-  if (filePath.startsWith(DIST_DIR) && fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+  let filePath = path.resolve(DIST_DIR, relativePath);
+  const isInsideDist = (target) => target === DIST_DIR || target.startsWith(DIST_DIR + path.sep);
+
+  if (isInsideDist(filePath) && fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
     filePath = path.join(filePath, "index.html");
   }
 
-  if (!filePath.startsWith(DIST_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  if (!isInsideDist(filePath) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     res.writeHead(404, { "Content-Type": "text/plain" });
     res.end("Not Found");
     return;

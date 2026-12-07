@@ -3,6 +3,7 @@ package com.jesusdmedinac.zora.data.local.driver
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.worker.createDefaultWebWorkerDriver
 import com.jesusdmedinac.zora.data.local.MechanicalPrescriptionVaultDatabase
+import kotlinx.coroutines.CancellationException
 
 /**
  * WebAssembly (WasmJs) SQLite database driver factory using [createDefaultWebWorkerDriver].
@@ -16,7 +17,9 @@ class WasmDatabaseDriverFactory(
     suspend fun initializeSchema() {
         try {
             MechanicalPrescriptionVaultDatabase.Schema.create(driver).await()
-        } catch (_: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
             // Schema already exists
         }
     }

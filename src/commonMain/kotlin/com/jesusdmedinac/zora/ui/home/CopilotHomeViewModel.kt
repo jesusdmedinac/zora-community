@@ -98,69 +98,80 @@ class CopilotHomeViewModel(
                 characterState = ZoraCharacterState.THINKING,
             )
         }
-        val garageContext = GarageVehicleContext(
-            make = "Honda",
-            model = "Civic",
-            year = 2018,
-            learnedMemories = emptyList(),
-            vehicleDisplayName = state.activeVehicleName,
-        )
-        val reply = copilotAgent.interact(trimmed, garageContext)
-        val dynamicDocument = Companion.buildDynamicDocumentForReply(reply)
-        val assistantMessage = CopilotChatMessage.Assistant(
-            text = reply.message,
-            dynamicDocument = dynamicDocument,
-            id = messageIdGenerator("asst"),
-        )
-
-        val updatedMessages = state.messages + assistantMessage
-        val now = timeProvider()
-        val currentSymptomId = state.activeSymptomId
-
-        val (targetSymptomId, entity) = if (currentSymptomId == null) {
-            val newSymptomId = symptomIdGenerator(now)
-            val serialized = json.encodeToString(updatedMessages)
-            val newEntity = MechanicalPrescriptionEntity(
-                symptomId = newSymptomId,
-                vehicleId = vehicleId,
-                vinTechnicalPrefix = "2HGFC2F5",
-                rawSymptomDescription = trimmed,
-                localPreliminaryHypothesis = reply.message,
-                serializedPrescriptionJson = serialized,
-                createdAtMs = now,
-                updatedAtMs = now,
+        try {
+            val garageContext = GarageVehicleContext(
+                make = "Honda",
+                model = "Civic",
+                year = 2018,
+                learnedMemories = emptyList(),
+                vehicleDisplayName = state.activeVehicleName,
             )
-            newSymptomId to newEntity
-        } else {
-            val existing = repository?.selectById(currentSymptomId)
-            val createdAt = existing?.createdAtMs ?: now
-            val title = existing?.rawSymptomDescription ?: trimmed
-            val serialized = json.encodeToString(updatedMessages)
-            val updatedEntity = MechanicalPrescriptionEntity(
-                symptomId = currentSymptomId,
-                vehicleId = vehicleId,
-                vinTechnicalPrefix = "2HGFC2F5",
-                rawSymptomDescription = title,
-                localPreliminaryHypothesis = reply.message,
-                serializedPrescriptionJson = serialized,
-                createdAtMs = createdAt,
-                updatedAtMs = now,
+            val reply = copilotAgent.interact(trimmed, garageContext)
+            val dynamicDocument = Companion.buildDynamicDocumentForReply(reply)
+            val assistantMessage = CopilotChatMessage.Assistant(
+                text = reply.message,
+                dynamicDocument = dynamicDocument,
+                id = messageIdGenerator("asst"),
             )
-            currentSymptomId to updatedEntity
+
+            val updatedMessages = state.messages + assistantMessage
+            val now = timeProvider()
+            val currentSymptomId = state.activeSymptomId
+
+            val (targetSymptomId, entity) = if (currentSymptomId == null) {
+                val newSymptomId = symptomIdGenerator(now)
+                val serialized = json.encodeToString(updatedMessages)
+                val newEntity = MechanicalPrescriptionEntity(
+                    symptomId = newSymptomId,
+                    vehicleId = vehicleId,
+                    vinTechnicalPrefix = "2HGFC2F5",
+                    rawSymptomDescription = trimmed,
+                    localPreliminaryHypothesis = reply.message,
+                    serializedPrescriptionJson = serialized,
+                    createdAtMs = now,
+                    updatedAtMs = now,
+                )
+                newSymptomId to newEntity
+            } else {
+                val existing = repository?.selectById(currentSymptomId)
+                val createdAt = existing?.createdAtMs ?: now
+                val title = existing?.rawSymptomDescription ?: trimmed
+                val serialized = json.encodeToString(updatedMessages)
+                val updatedEntity = MechanicalPrescriptionEntity(
+                    symptomId = currentSymptomId,
+                    vehicleId = vehicleId,
+                    vinTechnicalPrefix = "2HGFC2F5",
+                    rawSymptomDescription = title,
+                    localPreliminaryHypothesis = reply.message,
+                    serializedPrescriptionJson = serialized,
+                    createdAtMs = createdAt,
+                    updatedAtMs = now,
+                )
+                currentSymptomId to updatedEntity
+            }
+
+            reduce {
+                state.copy(
+                    promptText = "",
+                    messages = updatedMessages,
+                    activeSymptomId = targetSymptomId,
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
+                )
+            }
+            postSideEffect(CopilotHomeSideEffect.ScrollToBottom)
+
+            repository?.insertLocalTriage(entity)
+        } finally {
+            if (state.isThinking) {
+                reduce {
+                    state.copy(
+                        isThinking = false,
+                        characterState = ZoraCharacterState.IDLE,
+                    )
+                }
+            }
         }
-
-        reduce {
-            state.copy(
-                promptText = "",
-                messages = updatedMessages,
-                activeSymptomId = targetSymptomId,
-                isThinking = false,
-                characterState = ZoraCharacterState.IDLE,
-            )
-        }
-        postSideEffect(CopilotHomeSideEffect.ScrollToBottom)
-
-        repository?.insertLocalTriage(entity)
     }
 
     fun selectSuggestion(symptom: String) = intent {
@@ -176,69 +187,80 @@ class CopilotHomeViewModel(
                 characterState = ZoraCharacterState.THINKING,
             )
         }
-        val garageContext = GarageVehicleContext(
-            make = "Honda",
-            model = "Civic",
-            year = 2018,
-            learnedMemories = emptyList(),
-            vehicleDisplayName = state.activeVehicleName,
-        )
-        val reply = copilotAgent.interact(symptom, garageContext)
-        val dynamicDocument = Companion.buildDynamicDocumentForReply(reply)
-        val assistantMessage = CopilotChatMessage.Assistant(
-            text = reply.message,
-            dynamicDocument = dynamicDocument,
-            id = messageIdGenerator("asst"),
-        )
-
-        val updatedMessages = state.messages + assistantMessage
-        val now = timeProvider()
-        val currentSymptomId = state.activeSymptomId
-
-        val (targetSymptomId, entity) = if (currentSymptomId == null) {
-            val newSymptomId = symptomIdGenerator(now)
-            val serialized = json.encodeToString(updatedMessages)
-            val newEntity = MechanicalPrescriptionEntity(
-                symptomId = newSymptomId,
-                vehicleId = vehicleId,
-                vinTechnicalPrefix = "2HGFC2F5",
-                rawSymptomDescription = symptom,
-                localPreliminaryHypothesis = reply.message,
-                serializedPrescriptionJson = serialized,
-                createdAtMs = now,
-                updatedAtMs = now,
+        try {
+            val garageContext = GarageVehicleContext(
+                make = "Honda",
+                model = "Civic",
+                year = 2018,
+                learnedMemories = emptyList(),
+                vehicleDisplayName = state.activeVehicleName,
             )
-            newSymptomId to newEntity
-        } else {
-            val existing = repository?.selectById(currentSymptomId)
-            val createdAt = existing?.createdAtMs ?: now
-            val title = existing?.rawSymptomDescription ?: symptom
-            val serialized = json.encodeToString(updatedMessages)
-            val updatedEntity = MechanicalPrescriptionEntity(
-                symptomId = currentSymptomId,
-                vehicleId = vehicleId,
-                vinTechnicalPrefix = "2HGFC2F5",
-                rawSymptomDescription = title,
-                localPreliminaryHypothesis = reply.message,
-                serializedPrescriptionJson = serialized,
-                createdAtMs = createdAt,
-                updatedAtMs = now,
+            val reply = copilotAgent.interact(symptom, garageContext)
+            val dynamicDocument = Companion.buildDynamicDocumentForReply(reply)
+            val assistantMessage = CopilotChatMessage.Assistant(
+                text = reply.message,
+                dynamicDocument = dynamicDocument,
+                id = messageIdGenerator("asst"),
             )
-            currentSymptomId to updatedEntity
+
+            val updatedMessages = state.messages + assistantMessage
+            val now = timeProvider()
+            val currentSymptomId = state.activeSymptomId
+
+            val (targetSymptomId, entity) = if (currentSymptomId == null) {
+                val newSymptomId = symptomIdGenerator(now)
+                val serialized = json.encodeToString(updatedMessages)
+                val newEntity = MechanicalPrescriptionEntity(
+                    symptomId = newSymptomId,
+                    vehicleId = vehicleId,
+                    vinTechnicalPrefix = "2HGFC2F5",
+                    rawSymptomDescription = symptom,
+                    localPreliminaryHypothesis = reply.message,
+                    serializedPrescriptionJson = serialized,
+                    createdAtMs = now,
+                    updatedAtMs = now,
+                )
+                newSymptomId to newEntity
+            } else {
+                val existing = repository?.selectById(currentSymptomId)
+                val createdAt = existing?.createdAtMs ?: now
+                val title = existing?.rawSymptomDescription ?: symptom
+                val serialized = json.encodeToString(updatedMessages)
+                val updatedEntity = MechanicalPrescriptionEntity(
+                    symptomId = currentSymptomId,
+                    vehicleId = vehicleId,
+                    vinTechnicalPrefix = "2HGFC2F5",
+                    rawSymptomDescription = title,
+                    localPreliminaryHypothesis = reply.message,
+                    serializedPrescriptionJson = serialized,
+                    createdAtMs = createdAt,
+                    updatedAtMs = now,
+                )
+                currentSymptomId to updatedEntity
+            }
+
+            reduce {
+                state.copy(
+                    promptText = "",
+                    messages = updatedMessages,
+                    activeSymptomId = targetSymptomId,
+                    isThinking = false,
+                    characterState = ZoraCharacterState.IDLE,
+                )
+            }
+            postSideEffect(CopilotHomeSideEffect.ScrollToBottom)
+
+            repository?.insertLocalTriage(entity)
+        } finally {
+            if (state.isThinking) {
+                reduce {
+                    state.copy(
+                        isThinking = false,
+                        characterState = ZoraCharacterState.IDLE,
+                    )
+                }
+            }
         }
-
-        reduce {
-            state.copy(
-                promptText = "",
-                messages = updatedMessages,
-                activeSymptomId = targetSymptomId,
-                isThinking = false,
-                characterState = ZoraCharacterState.IDLE,
-            )
-        }
-        postSideEffect(CopilotHomeSideEffect.ScrollToBottom)
-
-        repository?.insertLocalTriage(entity)
     }
 
     fun openNewChat() = intent {
