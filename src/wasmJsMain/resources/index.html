@@ -2,11 +2,29 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zora Community</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="alternate icon" href="favicon.ico">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Zora Community — Give Control Back to Drivers</title>
+    <meta name="description" content="Open, local-first automotive copilot built to give control back to drivers. Clear mechanical guidance, inspectable garage memory, and honest options.">
+    <meta name="theme-color" content="#0D0E11">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Zora">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Zora Community — Give Control Back to Drivers">
+    <meta property="og:description" content="Open, local-first automotive copilot. Calm clarity, inspectable garage memory, and honest guidance.">
+    <meta property="og:image" content="/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Zora Community">
+    <meta name="twitter:description" content="Zora was born to give control back to drivers.">
+
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="/brand/zora-mark.svg">
+    <link rel="alternate icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         html, body {
             width: 100%;
@@ -14,12 +32,89 @@
             margin: 0;
             padding: 0;
             background-color: #0D0E11;
+            color: #E3E2E6;
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
             overflow: hidden;
         }
+        #zora-boot-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            background: radial-gradient(circle at 50% 42%, rgba(137, 76, 255, 0.14), transparent 55%), #0D0E11;
+            transition: opacity 260ms cubic-bezier(0.2, 0, 0, 1);
+        }
+        #zora-boot-loader.is-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .zora-boot-mark {
+            width: 56px;
+            height: 56px;
+            animation: zoraPulse 2.2s ease-in-out infinite;
+        }
+        .zora-boot-title {
+            font-family: "Manrope", system-ui, sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            color: #E3E2E6;
+            margin: 0;
+        }
+        .zora-boot-sub {
+            font-family: "JetBrains Mono", ui-monospace, monospace;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            color: #A3AAC4;
+            margin: -10px 0 0;
+        }
+        .zora-boot-link {
+            margin-top: 8px;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            border: 1px solid rgba(209, 188, 255, 0.25);
+            color: #D1BCFF;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .zora-boot-link:hover {
+            background: rgba(137, 76, 255, 0.14);
+        }
+        @keyframes zoraPulse {
+            0%, 100% { transform: scale(1); opacity: 0.92; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
     </style>
-    <script type="application/javascript" src="skiko.js"></script>
-    <script type="application/javascript" src="zora-community.js"></script>
+    <script type="application/javascript" src="zora-community.js" defer></script>
 </head>
 <body>
+    <div id="zora-boot-loader" role="status" aria-live="polite">
+        <img class="zora-boot-mark" src="/brand/zora-mark.svg" alt="Zora" width="56" height="56">
+        <p class="zora-boot-title">ZORA</p>
+        <p class="zora-boot-sub">LOADING COPILOT...</p>
+        <a class="zora-boot-link" href="/manifesto/index.html">Read the Manifesto</a>
+    </div>
+    <script>
+        (function () {
+            const loader = document.getElementById("zora-boot-loader");
+            if (!loader) return;
+            const hideLoader = () => {
+                loader.classList.add("is-hidden");
+                setTimeout(() => loader.remove(), 300);
+            };
+            const observer = new MutationObserver(() => {
+                if (document.querySelector("canvas")) {
+                    observer.disconnect();
+                    requestAnimationFrame(hideLoader);
+                }
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        })();
+    </script>
 </body>
 </html>

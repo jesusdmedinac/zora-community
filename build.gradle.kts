@@ -96,6 +96,9 @@ kotlin {
         }
         getByName("wasmJsMain").dependencies {
             implementation(libs.sqldelight.driver.webworker)
+            implementation(npm("@cashapp/sqldelight-sqljs-worker", libs.versions.sqldelight.get()))
+            implementation(npm("sql.js", "1.11.0"))
+            implementation(devNpm("copy-webpack-plugin", "11.0.0"))
         }
         getByName("iosArm64Main").dependencies {
             implementation(libs.sqldelight.driver.native)

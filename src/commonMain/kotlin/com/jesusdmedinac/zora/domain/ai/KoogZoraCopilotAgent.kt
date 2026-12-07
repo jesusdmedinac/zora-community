@@ -48,6 +48,7 @@ class KoogZoraCopilotAgent(
                         4. If salvage parts or yonke queries are detected, clarify that references are hypothetical in community edition and direct to Zora Pro.
                         5. If gas station, fuel prices, or service centers are queried, note real-time tracking is in Zora Pro.
                         6. If the driver mentions replacing or servicing parts (e.g. oil change, new battery), propose that memory for confirmation.
+                        7. Respond in clean plain text only: do not use Markdown formatting (no **, __, #, or backticks) and do not use emojis or special pictographs. Use simple numbered lists or dashes (-) for clarity, and reply in the same language as the driver.
                         Vehicle: ${garageContext.vehicleDisplayName}
                         Memories: ${garageContext.learnedMemories.joinToString(", ")}
                         """.trimIndent()
@@ -100,11 +101,44 @@ class KoogZoraCopilotAgent(
         }
 
         return CopilotReply(
-            message = responseText,
+            message = sanitizeResponseText(responseText),
             memoryToConfirm = memoryToConfirm,
             suggestedSpecialist = specialist,
             isLocalFallback = false,
         )
+    }
+
+    internal fun sanitizeResponseText(raw: String): String {
+        val cleaned = raw
+            .replace(HEADING_REGEX, "")
+            .replace(BOLD_ASTERISK_REGEX, "$1")
+            .replace(BOLD_UNDERSCORE_REGEX, "$1")
+            .replace(INLINE_CODE_REGEX, "$1")
+            .replace(ASTERISK_BULLET_REGEX, "$1- ")
+            .filterNot { ch ->
+                ch.isSurrogate() ||
+                    ch in '\u2600'..'\u27BF' ||
+                    ch == '\uFE0E' ||
+                    ch == '\uFE0F' ||
+                    ch == '\u200D'
+            }
+            .lines()
+            .joinToString("\n") { line ->
+                line.replace(MULTI_SPACE_REGEX, " ").trim()
+            }
+            .replace(EXCESS_NEWLINES_REGEX, "\n\n")
+            .trim()
+        return cleaned
+    }
+
+    private companion object {
+        val HEADING_REGEX = Regex("^\\s{0,3}#{1,6}\\s+", RegexOption.MULTILINE)
+        val BOLD_ASTERISK_REGEX = Regex("\\*\\*(.+?)\\*\\*")
+        val BOLD_UNDERSCORE_REGEX = Regex("__(.+?)__")
+        val INLINE_CODE_REGEX = Regex("`([^`]+)`")
+        val ASTERISK_BULLET_REGEX = Regex("^(\\s*)\\*\\s+", RegexOption.MULTILINE)
+        val MULTI_SPACE_REGEX = Regex("[ \\t]{2,}")
+        val EXCESS_NEWLINES_REGEX = Regex("\\n{3,}")
     }
 
     fun resolveLocalHeuristic(
