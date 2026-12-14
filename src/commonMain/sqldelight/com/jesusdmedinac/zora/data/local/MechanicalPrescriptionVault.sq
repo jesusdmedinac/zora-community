@@ -37,9 +37,10 @@ INSERT OR REPLACE INTO mechanical_prescription_vault(
     dtc_codes_json,
     local_preliminary_hypothesis,
     sync_state,
+    serialized_prescription_json,
     created_at_ms,
     updated_at_ms
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'LOCAL_TRIAGE_ONLY', ?, ?);
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'LOCAL_TRIAGE_ONLY', ?, ?, ?);
 
 -- 2. Value Gate Opt-In (Outbox Pattern)
 markOptInPendingSync:

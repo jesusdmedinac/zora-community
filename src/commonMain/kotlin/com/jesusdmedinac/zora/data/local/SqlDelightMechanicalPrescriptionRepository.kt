@@ -32,6 +32,7 @@ class SqlDelightMechanicalPrescriptionRepository(
                 raw_symptom_description = entity.rawSymptomDescription,
                 dtc_codes_json = entity.dtcCodesJson,
                 local_preliminary_hypothesis = entity.localPreliminaryHypothesis,
+                serialized_prescription_json = entity.serializedPrescriptionJson,
                 created_at_ms = entity.createdAtMs,
                 updated_at_ms = entity.updatedAtMs
             )

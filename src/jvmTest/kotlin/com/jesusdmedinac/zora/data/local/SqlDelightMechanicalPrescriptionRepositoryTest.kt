@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.jesusdmedinac.zora.data.local.adapter.PrescriptionSyncStateAdapter
 import com.jesusdmedinac.zora.data.local.adapter.VehicleImpactQuadrantListAdapter
 import com.jesusdmedinac.zora.domain.model.prescription.*
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 
@@ -88,5 +89,37 @@ class SqlDelightMechanicalPrescriptionRepositoryTest {
         // 5. Purge by id
         repository.purgeById("sym_test_01")
         assertNull(repository.selectById("sym_test_01"))
+    }
+
+    @Test
+    fun testInsertLocalTriagePersistsSerializedChatHistory() = runTest {
+        val firstTurn = """[{"type":"user","text":"Why does the steering wheel vibrate?"}]"""
+        val entity = MechanicalPrescriptionEntity(
+            symptomId = "sym_chat_01",
+            vehicleId = "veh_01",
+            vinTechnicalPrefix = "2HGFC2F59JH",
+            rawSymptomDescription = "Why does the steering wheel vibrate?",
+            localPreliminaryHypothesis = "Probable CV Axle failure",
+            serializedPrescriptionJson = firstTurn,
+            createdAtMs = 1000L,
+            updatedAtMs = 1000L
+        )
+
+        // 1. A new conversation keeps its serialized messages
+        repository.insertLocalTriage(entity)
+        assertEquals(firstTurn, repository.selectById("sym_chat_01")?.serializedPrescriptionJson)
+
+        // 2. Continuing the conversation replaces the stored history
+        val secondTurn = """[{"type":"user","text":"Why does the steering wheel vibrate?"},{"type":"user","text":"And when braking?"}]"""
+        repository.insertLocalTriage(entity.copy(serializedPrescriptionJson = secondTurn, updatedAtMs = 2000L))
+        val continued = repository.selectById("sym_chat_01")
+        assertNotNull(continued)
+        assertEquals(secondTurn, continued.serializedPrescriptionJson)
+
+        // 3. Renaming the conversation keeps its history
+        repository.insertLocalTriage(continued.copy(rawSymptomDescription = "Steering wheel vibration"))
+        val renamed = repository.observeByVehicle("veh_01").first().single()
+        assertEquals("Steering wheel vibration", renamed.rawSymptomDescription)
+        assertEquals(secondTurn, renamed.serializedPrescriptionJson)
     }
 }
